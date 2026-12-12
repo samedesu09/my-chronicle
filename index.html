@@ -10,6 +10,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=M+PLUS+Rounded+1c:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
+.uf body,.uf button,.uf input,.uf textarea,.uf select,.uf .logo,.uf .logo small,.uf #now,.uf #now small,.uf .cd .y,.uf .dy,.uf .sheet h2,.uf #sres b,.uf #hint b{font-family:"UF",sans-serif !important;font-style:normal !important}
+.hint2{font-size:12px;color:var(--sub);text-align:center;line-height:1.8;margin:8px 0}
+.uf .logo{font-size:22px;white-space:nowrap}
+#bFont{font-size:15px;font-weight:700;letter-spacing:-.02em}
 :root{--ink:#ece8ff;--sub:#a59dcc;--glow:#ffb7e0;--acc:#c9a6ff;--gold:#ffe3a3;--panel:rgba(22,18,48,.88);--serif:"Cormorant Garamond",serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#05040d;color:var(--ink);font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
@@ -88,7 +92,7 @@ body.drag #cv{cursor:grabbing}
 #sres b{font-family:var(--serif);color:var(--gold);min-width:92px;font-size:15px;font-weight:600}
 #sres small{color:var(--sub);font-size:11px;display:block}
 #sres p{color:var(--sub);font-size:12px;text-align:center;margin:12px 0 4px}
-.toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--panel);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:8px 16px;font-size:13px;z-index:70;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--panel);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:8px 16px;font-size:13px;z-index:70;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;width:max-content;text-align:center;line-height:1.6}
 .toast.show{opacity:1}
 #hint{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);text-align:center;color:#d8d0ff;font-size:13px;line-height:2;pointer-events:none;transition:opacity .8s;text-shadow:0 0 8px #000;width:90%}
 #hint b{display:block;font-family:var(--serif);font-style:italic;font-size:34px;color:#fff;font-weight:500}
@@ -100,6 +104,7 @@ body.drag #cv{cursor:grabbing}
 <div id="cards"></div>
 <div id="hint"><b>Write on the star</b>上へスワイプで過去へ ・ 下へスワイプで現在へ<br>横に回すと同じ時代 ・ 右下の万年筆で書きこもう</div>
 <div class="top"><div class="logo">My Chronicle<small>星にきざむ年表</small></div><div class="sp"></div>
+  <button class="ib" id="bFont" aria-label="フォント">Aa</button>
   <button class="ib" id="bSearch" aria-label="検索"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
   <button class="ib off" id="cloud" aria-label="同期"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 18.5h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 9.7 4.4 4.4 0 0 0 7 18.5z"/></svg></button>
 </div>
@@ -127,6 +132,12 @@ body.drag #cv{cursor:grabbing}
   <div class="f"><label>行きたい年</label><div class="row"><div class="era" id="jEra"><button type="button" data-e="ad" class="on">西暦</button><button type="button" data-e="bc">紀元前</button></div><input type="number" id="jYear" inputmode="numeric" placeholder="例：794" min="1"></div></div>
   <button class="btn" id="btnJump">この年へ</button><button class="btn sub" id="btnJumpNow">いまへ戻る</button><button class="btn sub" data-close>閉じる</button>
 </section>
+<section class="sheet" id="ftSheet"><div class="grab"></div><h2>Font</h2>
+  <p class="hint2" id="ftInfo"></p>
+  <label class="btn" for="ftFile" style="text-align:center">フォントファイルを選ぶ</label><input type="file" id="ftFile" accept=".ttf,.otf,.woff,.woff2" hidden>
+  <button class="btn sub" id="ftReset">標準のフォントに戻す</button><button class="btn sub" data-close>閉じる</button>
+  <p class="hint2">フォントはこの端末と、あなたのドライブにだけ保存されるよ。<br>サイトには公開されないから安心してね</p>
+</section>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -147,6 +158,7 @@ function fy(y, m){ return (y < 0 ? "紀元前" + (-y) + "年" : y + "年") + (m 
 function roughY(y){ const t = Math.abs(NOW_Y - y), st = t < 60 ? 1 : t < 300 ? 10 : t < 3000 ? 50 : 500; let r = Math.round(y / st) * st; if (r === 0) r = y < 0 ? -1 : 1; return r < 0 ? "紀元前" + (-r) + "年" : r + "年"; }
 
 // ===== データ（端末に保存＋ドライブと同期） =====
+let G = 1, grew = false; try { G = Math.max(1, +localStorage.getItem("chron_grow") || 1); } catch (e) {}
 let N = []; try { N = JSON.parse(localStorage.getItem("chron_notes") || "[]"); } catch (e) {}
 const live = () => N.filter(n => !n.del);
 function saveLocal(){ try { localStorage.setItem("chron_notes", JSON.stringify(N)); } catch (e) {} }
@@ -156,7 +168,10 @@ let saveT = null; function changed(){ saveLocal(); buildCards(); dirty = true; c
 const cv = $("cv"), g = cv.getContext("2d");
 let W = 0, H = 0, DPR = 1, R = 1, dirty = true;
 const F = 0.9, V = { lat: -LATMAX + 0.12, lon: 0, D: 1.9 };
-function resize(){ DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; R = 1.6 * Math.max(W, H); dirty = true; }
+function resize(){ DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; setR(); }
+function setR(){ R = 1.6 * Math.max(W, H) * G; dirty = true; }
+// 書きこみが増えて混んできたら、星そのものがふくらむ
+function grow(k){ G = Math.min(60, G * k); try { localStorage.setItem("chron_grow", G); } catch (e) {} setR(); grew = true; }
 addEventListener("resize", resize); resize();
 const sFront = () => F / (V.D - 1);
 function proj(lat, lon){
@@ -214,7 +229,7 @@ function draw(time){
   }
   g.restore();
   // ラベル（重なるものは省く）
-  g.font = "600 15px 'Cormorant Garamond', serif"; g.textBaseline = "middle"; g.shadowColor = "rgba(0,0,0,.8)"; g.shadowBlur = 4;
+  g.font = "600 15px " + LFONT; g.textBaseline = "middle"; g.shadowColor = "rgba(0,0,0,.8)"; g.shadowBlur = 4;
   labels.sort((a, b) => (b.now ? 1 : 0) - (a.now ? 1 : 0)); const used = [];
   for (const L of labels) { if (used.some(u => Math.abs(u - L.y) < 17)) continue; used.push(L.y); g.fillStyle = L.now ? "#ffb7e0" : "rgba(255,227,163,.9)"; g.fillText(L.t, L.x, L.y); }
   g.shadowBlur = 0;
@@ -246,16 +261,19 @@ function placeCards(){
 }
 // 同じ時代のカードが重ならない経度をさがす
 function freeLon(n, around){
-  const lat = y2lat(yv(n)), stepLon = 240 / (R * Math.max(0.25, Math.cos(lat))), latTol = 95 / R;
-  const near = live().filter(o => o.id !== n.id && Math.abs(y2lat(yv(o)) - lat) < latTol);
   const dist = (a, b) => { let d = Math.abs(a - b) % 6.2832; return d > 3.1416 ? 6.2832 - d : d; };
-  for (let i = 0; i < 80; i++) { const off = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * stepLon * 0.5, lon = around + off; if (near.every(o => dist(o.lon || 0, lon) > stepLon * 0.95)) return lon; }
+  for (let tries = 0; tries < 16; tries++) {
+    const lat = y2lat(yv(n)), stepLon = 240 / (R * Math.max(0.25, Math.cos(lat))), latTol = 95 / R;
+    const near = live().filter(o => o.id !== n.id && Math.abs(y2lat(yv(o)) - lat) < latTol), max = Math.ceil(2 * Math.PI / (stepLon * 0.5));
+    for (let i = 0; i < max; i++) { const off = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * stepLon * 0.5, lon = around + off; if (near.every(o => dist(o.lon || 0, lon) > stepLon * 0.95)) return lon; }
+    grow(1.25);
+  }
   return around + (Math.random() - 0.5) * 0.5;
 }
 
 // ===== 操作（回す・近づく） =====
 let touched = false; const P = new Map(); let drag = null, pinch = null, vel = { lat: 0, lon: 0 }, anim = null;
-function clampView(){ V.lat = Math.max(-LATMAX - 0.06, Math.min(LATMAX + 0.06, V.lat)); V.D = Math.max(1.18, Math.min(7, V.D)); }
+function clampView(){ V.lat = Math.max(-LATMAX - 0.06, Math.min(LATMAX + 0.06, V.lat)); V.D = Math.max(1.18, Math.min(7 * G, V.D)); }
 function onDown(e){ if (e.button > 0) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY }); anim = null; vel = { lat: 0, lon: 0 };
   if (P.size === 1) drag = { x: e.clientX, y: e.clientY, t: performance.now(), moved: 0, card: e.target.closest && e.target.closest(".cd") };
   else if (P.size === 2) { const [a, b] = [...P.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), D: V.D }; drag = null; }
@@ -275,7 +293,7 @@ cv.addEventListener("pointerdown", onDown); $("cards").addEventListener("pointer
 addEventListener("pointermove", onMove); addEventListener("pointerup", onUp); addEventListener("pointercancel", onUp);
 cv.addEventListener("wheel", e => { e.preventDefault(); V.D = 1 + (V.D - 1) * Math.exp(e.deltaY * 0.0012); clampView(); dirty = true; }, { passive: false });
 $("zin").onclick = () => zoomTo(1 + (V.D - 1) / 1.6); $("zout").onclick = () => zoomTo(1 + (V.D - 1) * 1.6);
-function zoomTo(D){ flyTo(V.lat, V.lon, Math.max(1.18, Math.min(7, D)), 350); }
+function zoomTo(D){ flyTo(V.lat, V.lon, Math.max(1.18, Math.min(7 * G, D)), 350); }
 function flyTo(lat, lon, D, ms){ let dl = lon - V.lon; dl = ((dl + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
   anim = { t0: performance.now(), ms: ms || 800, a: { lat: V.lat, lon: V.lon, D: V.D }, b: { lat: lat, lon: V.lon + dl, D: D || V.D } }; vel = { lat: 0, lon: 0 }; }
 let lastNow = "";
@@ -327,9 +345,9 @@ $("btnSave").onclick = () => {
   const n = editing ? editing : { id: "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
   const moved = !editing || editing.y !== y || (editing.m || 0) !== m;
   Object.assign(n, { y: y, m: m, title: title, note: $("fNote").value.trim(), people: words($("fPeople").value), places: words($("fPlaces").value), keys: words($("fKeys").value), c: cb ? cb.dataset.c : COLORS[0], t: Date.now() });
-  if (!editing) N.push(n);
+  if (!editing) N.push(n); grew = false;
   if (moved) n.lon = freeLon(n, editing && Math.abs(y2lat(yv(n)) - V.lat) > 0.5 ? (n.lon || V.lon) : V.lon);
-  closeSheet(); changed(); toast(editing ? "書きなおしたよ ✦" : "星にきざんだよ ✦");
+  closeSheet(); changed(); toast(grew ? "星がふくらんで、場所が広がったよ ✦" : editing ? "書きなおしたよ ✦" : "星にきざんだよ ✦", grew ? 3200 : 2200);
   const tgt = n; setTimeout(() => { flyTo(y2lat(yv(tgt)), tgt.lon, Math.min(V.D, 2.2), 900); pulse(tgt.id); }, 250);
 };
 let dtId = null;
@@ -377,7 +395,7 @@ function setCloud(ok){ $("cloud").classList.toggle("off", !ok); }
 function login(){
   if (!tc) { if (!(window.google && google.accounts && google.accounts.oauth2)) { toast("準備中…もう一度押してね"); return; }
     tc = google.accounts.oauth2.initTokenClient({ client_id: CLIENT_ID, scope: SCOPE, callback: r => {
-      if (r && r.access_token) { TK = { token: r.access_token, exp: Date.now() + (r.expires_in || 3600) * 1000 }; try { localStorage.setItem("chron_tk", JSON.stringify(TK)); localStorage.setItem("chron_in", "1"); } catch (e) {} toast("ログインしたよ ☁"); sync(true); }
+      if (r && r.access_token) { TK = { token: r.access_token, exp: Date.now() + (r.expires_in || 3600) * 1000 }; try { localStorage.setItem("chron_tk", JSON.stringify(TK)); localStorage.setItem("chron_in", "1"); } catch (e) {} toast("ログインしたよ ☁"); sync(true); if (!FONTNAME) fontFromDrive(); }
       else toast("ログインできなかったよ"); } }); }
   let was = false; try { was = localStorage.getItem("chron_in") === "1"; } catch (e) {}
   tc.requestAccessToken(was ? { prompt: "" } : {});
@@ -398,11 +416,11 @@ async function sync(loud){
   if (syncing) { again = true; return; } syncing = true; $("cloud").classList.add("busy");
   try {
     let remote = [];
-    for (let k = 0; k < 2; k++) { try { const id = await fileId(); const tx = await (await gf(GAPI + "/" + id + "?alt=media")).text(); if (tx) { const j = JSON.parse(tx); remote = j.notes || []; } break; }
+    for (let k = 0; k < 2; k++) { try { const id = await fileId(); const tx = await (await gf(GAPI + "/" + id + "?alt=media")).text(); if (tx) { const j = JSON.parse(tx); remote = j.notes || []; if (+j.grow > G) { G = +j.grow; try { localStorage.setItem("chron_grow", G); } catch (x) {} setR(); } } break; }
       catch (e) { if (e.status === 404 && k === 0) { FID = null; try { localStorage.removeItem("chron_fid"); } catch (x) {} continue; } if (e instanceof SyntaxError) break; throw e; } }
     const before = JSON.stringify(N); N = merge(N, remote);
     if (JSON.stringify(N) !== before) { saveLocal(); buildCards(); dirty = true; }
-    await gf(GUP + "/" + (await fileId()) + "?uploadType=media", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ app: "My Chronicle", v: 1, t: Date.now(), notes: N }) });
+    await gf(GUP + "/" + (await fileId()) + "?uploadType=media", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ app: "My Chronicle", v: 1, t: Date.now(), grow: G, notes: N }) });
     setCloud(true); if (loud) toast("ドライブと同期したよ ☁");
   } catch (e) { setCloud(false); if (loud || e.message === "auth") toast(e.message === "auth" ? "☁ をタップしてログインし直してね" : "同期できなかったよ（あとでもう一度）", 3000); }
   syncing = false; $("cloud").classList.remove("busy"); if (again) { again = false; sync(); }
@@ -410,8 +428,33 @@ async function sync(loud){
 $("cloud").onclick = () => { if (tokValid()) sync(true); else login(); };
 document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); });
 
+// ===== 自分のフォント（この端末とドライブにだけ保存。公開しない） =====
+const FDB = (() => { let db; const open = () => db ? Promise.resolve(db) : new Promise((ok, ng) => { const r = indexedDB.open("chron", 1); r.onupgradeneeded = () => r.result.createObjectStore("f"); r.onsuccess = () => ok(db = r.result); r.onerror = () => ng(r.error); });
+  return { get: k => open().then(d => new Promise(ok => { const q = d.transaction("f").objectStore("f").get(k); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); })).catch(() => null),
+    put: (k, v) => open().then(d => new Promise(ok => { const t = d.transaction("f", "readwrite"); t.objectStore("f").put(v, k); t.oncomplete = ok; t.onerror = ok; })).catch(() => {}),
+    del: k => open().then(d => new Promise(ok => { const t = d.transaction("f", "readwrite"); t.objectStore("f").delete(k); t.oncomplete = ok; t.onerror = ok; })).catch(() => {}) }; })();
+var LFONT = "'Cormorant Garamond', serif", FONTNAME = "";
+const FONTFILE = "My Chronicle font";
+async function applyFont(buf, name){ try { const ff = new FontFace("UF", buf); await ff.load(); document.fonts.add(ff); document.documentElement.classList.add("uf"); LFONT = "UF, sans-serif"; FONTNAME = name || "自分のフォント"; dirty = true; return true; } catch (e) { return false; } }
+async function fontDriveId(){ const j = await (await gf(GAPI + "?q=" + encodeURIComponent("name='" + FONTFILE + "' and trashed=false") + "&fields=files(id,description)")).json(); return j.files && j.files.length ? j.files[0] : null; }
+async function fontFromDrive(){ if (!tokValid()) return; try { const f = await fontDriveId(); if (!f) return; toast("フォントを読みこみ中…", 4000); const buf = await (await gf(GAPI + "/" + f.id + "?alt=media")).arrayBuffer(); if (await applyFont(buf, f.description)) { FDB.put("font", { buf: buf, name: FONTNAME }); toast("フォントをそろえたよ ✦"); } } catch (e) {} }
+async function fontToDrive(buf, name){ if (!tokValid()) return false; try { const f = await fontDriveId(); let id = f ? f.id : null;
+  if (!id) id = (await (await gf(GAPI + "?fields=id", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: FONTFILE, description: name, mimeType: "application/octet-stream" }) })).json()).id;
+  else await gf(GAPI + "/" + id, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ description: name }) });
+  await gf(GUP + "/" + id + "?uploadType=media", { method: "PATCH", headers: { "Content-Type": "application/octet-stream" }, body: buf }); return true; } catch (e) { return false; } }
+$("bFont").onclick = () => { $("ftInfo").textContent = FONTNAME ? "いまのフォント：" + FONTNAME : "いまは標準のフォントだよ"; openSheet("ftSheet"); };
+$("ftFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; toast("フォントを読みこみ中…", 6000); const buf = await f.arrayBuffer();
+  if (!(await applyFont(buf, f.name))) { toast("このファイルは読めなかったよ", 3000); return; }
+  await FDB.put("font", { buf: buf, name: FONTNAME }); closeSheet();
+  if (tokValid()) { toast("ドライブにも保存中…", 8000); toast((await fontToDrive(buf, FONTNAME)) ? "フォントを変えたよ。ほかの端末でも同じになるよ ✦" : "フォントを変えたよ（ドライブへの保存はあとで）", 3500); }
+  else toast("フォントを変えたよ ✦ ☁ でログインすると、ほかの端末でもこのフォントになるよ", 4200); };
+$("ftReset").onclick = async () => { await FDB.del("font"); document.documentElement.classList.remove("uf"); LFONT = "'Cormorant Garamond', serif"; FONTNAME = ""; dirty = true; closeSheet();
+  if (tokValid()) { try { const f = await fontDriveId(); if (f) await gf(GAPI + "/" + f.id, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trashed: true }) }); } catch (e) {} }
+  toast("標準のフォントに戻したよ"); };
+
 // ===== はじめる =====
 buildCards(); requestAnimationFrame(frame);
+FDB.get("font").then(f => { if (f && f.buf) applyFont(f.buf, f.name); else if (tokValid()) fontFromDrive(); });
 if (tokValid()) sync(); else setTimeout(() => toast("☁ をタップすると、どの端末でも同じ年表になるよ", 3800), 1200);
 </script>
 </body>
