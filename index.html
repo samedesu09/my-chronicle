@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>My Chronicle</title>
+<meta name="theme-color" content="#05040d">
+<meta name="robots" content="noindex,nofollow">
+<script src="https://accounts.google.com/gsi/client" async></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=M+PLUS+Rounded+1c:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#ece8ff;--sub:#a59dcc;--glow:#ffb7e0;--acc:#c9a6ff;--gold:#ffe3a3;--panel:rgba(22,18,48,.88);--serif:"Cormorant Garamond",serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#05040d;color:var(--ink);font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+button,input,textarea,select{font:inherit;color:inherit}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+body.drag #cv{cursor:grabbing}
+#cards{position:fixed;inset:0;overflow:hidden;pointer-events:none;touch-action:none}
+.cd{position:absolute;left:0;top:0;width:190px;padding:9px 11px 10px 14px;border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.17),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.28);box-shadow:0 6px 22px rgba(0,0,0,.35),0 0 18px var(--cg);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);pointer-events:auto;cursor:pointer;transform-origin:0 18px;will-change:transform,opacity;display:none}
+.cd:before{content:"";position:absolute;left:-5px;top:13px;width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c),0 0 3px #fff}
+.cd .y{font-family:var(--serif);font-size:15px;font-weight:600;color:var(--gold);letter-spacing:.04em}
+.cd .t{font-size:13px;font-weight:700;line-height:1.4;margin-top:1px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cd .k{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
+.cd .k span{font-size:10px;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.12);color:#ddd6ff}
+.cd.dot{width:auto;padding:0 0 0 10px;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.cd.dot .t,.cd.dot .k{display:none}
+.cd.dot .y{font-size:12px;white-space:nowrap;text-shadow:0 0 6px #000,0 0 2px #000}
+.cd.dot:before{left:-5px;top:5px}
+.cd.dim{opacity:.15 !important}
+.cd.hit{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,227,163,.45),0 0 26px rgba(255,227,163,.55)}
+.cd.pulse{animation:pulse 1.2s ease 3}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(255,227,163,.35),0 0 44px rgba(255,227,163,.95)}}
+.top{position:fixed;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 14px 18px;display:flex;align-items:center;gap:10px;pointer-events:none;background:linear-gradient(180deg,rgba(5,4,13,.8),transparent);z-index:20}
+.top > *{pointer-events:auto}
+.logo{font-family:var(--serif);font-style:italic;font-size:27px;letter-spacing:.03em;color:#fff;text-shadow:0 0 14px rgba(201,166,255,.75);line-height:1}
+.logo small{display:block;font-family:"M PLUS Rounded 1c",sans-serif;font-style:normal;font-size:10px;color:var(--sub);letter-spacing:.22em;margin-top:4px}
+.sp{flex:1}
+.ib{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:0;font-size:20px;line-height:1}
+.ib svg{width:20px;height:20px}
+#cloud{position:relative}
+#cloud.off{color:#ff9fb8}
+#cloud.off:after{content:"";position:absolute;right:6px;top:6px;width:8px;height:8px;border-radius:50%;background:#ff7aa2;box-shadow:0 0 6px #ff7aa2}
+#cloud.busy svg{animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.35}}
+#now{position:fixed;left:14px;bottom:calc(20px + env(safe-area-inset-bottom));padding:8px 15px;border-radius:999px;background:var(--panel);border:1px solid rgba(255,255,255,.18);font-family:var(--serif);font-size:19px;color:var(--gold);cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:20}
+#now small{font-family:"M PLUS Rounded 1c",sans-serif;font-size:10px;color:var(--sub);margin-left:6px}
+#pen{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:70px;height:70px;border-radius:50%;border:0;cursor:pointer;padding:0;background:radial-gradient(circle at 35% 30%,#fff5fb,#ffb7e0 32%,#9d7bff 72%,#4f37c4);box-shadow:0 0 0 2px rgba(255,255,255,.35),0 0 32px rgba(255,183,224,.65),0 10px 24px rgba(0,0,0,.5);display:grid;place-items:center;animation:float 4s ease-in-out infinite;z-index:20}
+#pen svg{width:40px;height:40px;filter:drop-shadow(0 2px 3px rgba(40,20,90,.5))}
+@keyframes float{50%{transform:translateY(-5px)}}
+.zoom{position:fixed;right:32px;bottom:calc(104px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;z-index:20}
+.zoom .ib{width:38px;height:38px;font-size:18px}
+.ov{position:fixed;inset:0;background:rgba(3,2,10,.55);z-index:40;display:none}.ov.open{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;z-index:41;background:linear-gradient(180deg,#1d1744,#110e29);border:1px solid rgba(255,255,255,.14);border-bottom:0;border-radius:24px 24px 0 0;max-height:90vh;overflow-y:auto;transform:translateY(105%);transition:transform .3s cubic-bezier(.3,1.2,.6,1);padding:10px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.5)}
+.sheet.open{transform:none}
+.grab{width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin:0 auto 10px}
+.sheet h2{margin:0 0 12px;font-family:var(--serif);font-style:italic;font-weight:500;font-size:31px;text-align:center;color:#fff}
+.f{margin-bottom:12px}.f label{display:block;font-size:12px;font-weight:700;color:var(--acc);margin-bottom:6px}
+.f input,.f textarea,.f select{width:100%;border:1px solid rgba(255,255,255,.18);border-radius:12px;background:rgba(255,255,255,.06);padding:10px 12px;outline:none}
+.f select option{color:#111}
+.f input:focus,.f textarea:focus{border-color:var(--glow)}
+.f textarea{min-height:84px;resize:vertical;line-height:1.7}
+.row{display:flex;gap:8px;align-items:center}
+.row input{flex:1;min-width:0}.row select{width:88px;flex:none}
+.era{display:flex;border:1px solid rgba(255,255,255,.18);border-radius:12px;overflow:hidden;flex:none}
+.era button{border:0;background:none;padding:10px 11px;cursor:pointer;font-size:13px;color:var(--sub)}
+.era button.on{background:var(--acc);color:#1a1238;font-weight:700}
+.sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sug button{border:0;border-radius:999px;background:rgba(255,255,255,.1);padding:4px 10px;font-size:12px;cursor:pointer}
+.cols{display:flex;gap:10px}
+.cols button{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer;box-shadow:0 0 10px currentColor}
+.cols button.on{border-color:#fff}
+.btn{display:block;width:100%;border:0;border-radius:999px;padding:13px;font-weight:700;font-size:15px;background:linear-gradient(135deg,#ffb7e0,#9d7bff);color:#1a1238;margin-top:8px;cursor:pointer;box-shadow:0 0 20px rgba(201,166,255,.35)}
+.btn.sub{background:rgba(255,255,255,.08);color:var(--ink);box-shadow:none;border:1px solid rgba(255,255,255,.18)}
+.btn.del{background:none;color:#ff9fb8;box-shadow:none}
+.btn.del.sure{background:#ff7aa2;color:#fff}
+.dy{font-family:var(--serif);font-size:28px;color:var(--gold);text-align:center;line-height:1.2}
+.dt{font-size:18px;font-weight:700;text-align:center;margin:4px 0 12px;line-height:1.5}
+.dn{white-space:pre-wrap;line-height:1.85;font-size:14px;background:rgba(255,255,255,.05);border-radius:14px;padding:12px 14px;-webkit-user-select:text;user-select:text}
+.dn:empty{display:none}
+.dk{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;justify-content:center}
+.dk span{font-size:12px;padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.1);cursor:pointer}
+#sbox{position:fixed;left:12px;right:12px;top:calc(64px + env(safe-area-inset-top));max-width:520px;margin:0 auto;z-index:30;background:var(--panel);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:10px;display:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);max-height:62vh;overflow:auto}
+#sbox.open{display:block}
+#sq{width:100%;border:1px solid rgba(255,255,255,.18);border-radius:12px;background:rgba(255,255,255,.06);padding:10px 12px;outline:none}
+#sres button{display:flex;gap:10px;align-items:baseline;width:100%;border:0;background:none;text-align:left;padding:9px 6px;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer}
+#sres b{font-family:var(--serif);color:var(--gold);min-width:92px;font-size:15px;font-weight:600}
+#sres small{color:var(--sub);font-size:11px;display:block}
+#sres p{color:var(--sub);font-size:12px;text-align:center;margin:12px 0 4px}
+.toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--panel);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:8px 16px;font-size:13px;z-index:70;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+#hint{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);text-align:center;color:#d8d0ff;font-size:13px;line-height:2;pointer-events:none;transition:opacity .8s;text-shadow:0 0 8px #000;width:90%}
+#hint b{display:block;font-family:var(--serif);font-style:italic;font-size:34px;color:#fff;font-weight:500}
+#hint.hide{opacity:0}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="cards"></div>
+<div id="hint"><b>Write on the star</b>上へスワイプで過去へ ・ 下へスワイプで現在へ<br>横に回すと同じ時代 ・ 右下の万年筆で書きこもう</div>
+<div class="top"><div class="logo">My Chronicle<small>星にきざむ年表</small></div><div class="sp"></div>
+  <button class="ib" id="bSearch" aria-label="検索"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+  <button class="ib off" id="cloud" aria-label="同期"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 18.5h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 9.7 4.4 4.4 0 0 0 7 18.5z"/></svg></button>
+</div>
+<div id="sbox"><input id="sq" placeholder="事柄・人物・土地・キーワードで検索" autocomplete="off"><div class="sug" id="schips"></div><div id="sres"></div></div>
+<button id="now"></button>
+<div class="zoom"><button class="ib" id="zin" aria-label="近づく">＋</button><button class="ib" id="zout" aria-label="はなれる">－</button></div>
+<button id="pen" aria-label="書く"><svg viewBox="0 0 48 48"><g transform="rotate(40 24 24)"><path d="M24 3c4 5 7 11 7 17l-3 12h-8l-3-12c0-6 3-12 7-17z" fill="#fff8fd" stroke="#4f37c4" stroke-width="1.6" stroke-linejoin="round"/><path d="M24 9v12" stroke="#4f37c4" stroke-width="1.4" stroke-linecap="round"/><circle cx="24" cy="22.5" r="2" fill="#4f37c4"/><rect x="19" y="32" width="10" height="4" rx="1" fill="#ffe3a3" stroke="#4f37c4" stroke-width="1.4"/><path d="M19.5 36h9l-1 9h-7z" fill="#5a3fd1" stroke="#4f37c4" stroke-width="1.4" stroke-linejoin="round"/></g></svg></button>
+
+<div class="ov" id="ov"></div>
+<section class="sheet" id="edSheet"><div class="grab"></div><h2 id="edTitle">New Entry</h2>
+  <div class="f"><label>いつ？</label><div class="row"><div class="era" id="era"><button type="button" data-e="ad" class="on">西暦</button><button type="button" data-e="bc">紀元前</button></div><input type="number" id="fYear" inputmode="numeric" placeholder="例：1600" min="1"><select id="fMonth"><option value="">月</option></select></div></div>
+  <div class="f"><label>できごと（事柄）</label><input type="text" id="fTitle" placeholder="例：関ヶ原の戦い" autocomplete="off"></div>
+  <div class="f"><label>メモ</label><textarea id="fNote" placeholder="くわしい内容・覚えたいこと"></textarea></div>
+  <div class="f"><label>👤 人物（スペース区切り）</label><input type="text" id="fPeople" placeholder="例：徳川家康 石田三成" autocomplete="off"><div class="sug" id="sgPeople"></div></div>
+  <div class="f"><label>📍 土地（スペース区切り）</label><input type="text" id="fPlaces" placeholder="例：美濃国 関ヶ原" autocomplete="off"><div class="sug" id="sgPlaces"></div></div>
+  <div class="f"><label># キーワード（スペース区切り）</label><input type="text" id="fKeys" placeholder="例：江戸時代 合戦" autocomplete="off"><div class="sug" id="sgKeys"></div></div>
+  <div class="f"><label>星の色</label><div class="cols" id="cols"></div></div>
+  <button class="btn" id="btnSave">星にきざむ</button><button class="btn sub" data-close>やめる</button>
+</section>
+<section class="sheet" id="dtSheet"><div class="grab"></div>
+  <div class="dy" id="dY"></div><div class="dt" id="dT"></div><div class="dn" id="dN"></div><div class="dk" id="dK"></div>
+  <button class="btn" id="btnEdit">✎ 書きなおす</button><button class="btn sub" data-close>閉じる</button><button class="btn del" id="btnDel">この星を消す</button>
+</section>
+<section class="sheet" id="jpSheet"><div class="grab"></div><h2>Jump to</h2>
+  <div class="f"><label>行きたい年</label><div class="row"><div class="era" id="jEra"><button type="button" data-e="ad" class="on">西暦</button><button type="button" data-e="bc">紀元前</button></div><input type="number" id="jYear" inputmode="numeric" placeholder="例：794" min="1"></div></div>
+  <button class="btn" id="btnJump">この年へ</button><button class="btn sub" id="btnJumpNow">いまへ戻る</button><button class="btn sub" data-close>閉じる</button>
+</section>
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== 基本 =====
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const words = s => String(s || "").trim().split(/[\s、,，]+/).filter(Boolean);
+function toast(m, ms){ const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), ms || 2200); }
+const COLORS = ["#c9a6ff", "#ffb7e0", "#8fd3ff", "#ffe3a3", "#9df0c4", "#ff9f8a"];
+const NOW_Y = new Date().getFullYear();
+
+// ===== 時間 ⇔ 緯度（上ほど過去・下ほど現在。近い時代ほど広く） =====
+const T_MAX = 20000, T_K = 30, LATMAX = 78 * Math.PI / 180, LN = Math.log(1 + T_MAX / T_K);
+const yv = n => n.y + (n.m ? (n.m - 0.5) / 12 : 0.5);
+function y2lat(y){ const t = Math.max(0, Math.min(T_MAX, NOW_Y + 3 - y)); return -LATMAX + Math.log(1 + t / T_K) / LN * 2 * LATMAX; }
+function lat2y(lat){ const u = (lat + LATMAX) / (2 * LATMAX); return NOW_Y + 3 - T_K * (Math.exp(u * LN) - 1); }
+function fy(y, m){ return (y < 0 ? "紀元前" + (-y) + "年" : y + "年") + (m ? m + "月" : ""); }
+function roughY(y){ const t = Math.abs(NOW_Y - y), st = t < 60 ? 1 : t < 300 ? 10 : t < 3000 ? 50 : 500; let r = Math.round(y / st) * st; if (r === 0) r = y < 0 ? -1 : 1; return r < 0 ? "紀元前" + (-r) + "年" : r + "年"; }
+
+// ===== データ（端末に保存＋ドライブと同期） =====
+let N = []; try { N = JSON.parse(localStorage.getItem("chron_notes") || "[]"); } catch (e) {}
+const live = () => N.filter(n => !n.del);
+function saveLocal(){ try { localStorage.setItem("chron_notes", JSON.stringify(N)); } catch (e) {} }
+let saveT = null; function changed(){ saveLocal(); buildCards(); dirty = true; clearTimeout(saveT); saveT = setTimeout(sync, 1500); }
+
+// ===== 画面 =====
+const cv = $("cv"), g = cv.getContext("2d");
+let W = 0, H = 0, DPR = 1, R = 1, dirty = true;
+const F = 0.9, V = { lat: -LATMAX + 0.12, lon: 0, D: 1.9 };
+function resize(){ DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; R = 1.6 * Math.max(W, H); dirty = true; }
+addEventListener("resize", resize); resize();
+const sFront = () => F / (V.D - 1);
+function proj(lat, lon){
+  const a = lon - V.lon, cl = Math.cos(lat), x1 = cl * Math.sin(a), y1 = Math.sin(lat), z1 = cl * Math.cos(a);
+  const s0 = Math.sin(V.lat), c0 = Math.cos(V.lat), y2 = y1 * c0 - z1 * s0, z2 = y1 * s0 + z1 * c0, s = F / (V.D - z2);
+  return { x: W / 2 + R * x1 * s, y: H / 2 - R * y2 * s, z: z2, s: s, vis: z2 > 1 / V.D + 0.005 };
+}
+// 星空と惑星の模様（固定のランダム）
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const STARS = Array.from({ length: 420 }, () => ({ x: rnd(), y: rnd(), d: rnd() * 0.8 + 0.2, r: rnd() * 1.3 + 0.3, p: rnd() * 6.28 }));
+const DUST = Array.from({ length: 900 }, () => ({ lat: Math.asin(rnd() * 2 - 1), lon: rnd() * 6.283, a: rnd() * 0.5 + 0.15 }));
+const NEB = Array.from({ length: 70 }, () => ({ lat: Math.asin(rnd() * 2 - 1), lon: rnd() * 6.283, r: rnd() * 0.12 + 0.04, h: [262, 300, 320, 220][Math.floor(rnd() * 4)] }));
+const RINGS = [2020, 2000, 1950, 1900, 1850, 1800, 1700, 1600, 1500, 1400, 1300, 1200, 1000, 800, 600, 400, 200, 1, -200, -500, -1000, -1500, -2000, -3000, -5000, -10000];
+
+function draw(time){
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  g.fillStyle = "#05040d"; g.fillRect(0, 0, W, H);
+  // 星空（少しだけ視差）
+  for (const s of STARS) {
+    let x = (s.x * W - V.lon * 60 * s.d) % W; if (x < 0) x += W; let y = (s.y * H + V.lat * 60 * s.d) % H; if (y < 0) y += H;
+    g.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(time / 1400 + s.p)) * s.d; g.fillStyle = "#fff"; g.beginPath(); g.arc(x, y, s.r, 0, 6.283); g.fill();
+  }
+  g.globalAlpha = 1;
+  // 惑星
+  const ra = R * F / Math.sqrt(V.D * V.D - 1), cx = W / 2, cy = H / 2;
+  const halo = g.createRadialGradient(cx, cy, ra * 0.96, cx, cy, ra * 1.12); halo.addColorStop(0, "rgba(190,150,255,.45)"); halo.addColorStop(1, "rgba(190,150,255,0)");
+  g.fillStyle = halo; g.beginPath(); g.arc(cx, cy, ra * 1.12, 0, 6.283); g.fill();
+  const body = g.createRadialGradient(cx - ra * 0.35, cy - ra * 0.4, ra * 0.05, cx, cy, ra);
+  body.addColorStop(0, "#4a3a98"); body.addColorStop(0.55, "#251c5c"); body.addColorStop(0.92, "#120e33"); body.addColorStop(1, "#2a1f63");
+  g.fillStyle = body; g.beginPath(); g.arc(cx, cy, ra, 0, 6.283); g.fill();
+  g.save(); g.beginPath(); g.arc(cx, cy, ra, 0, 6.283); g.clip();
+  // 星雲の模様
+  for (const n of NEB) { const p = proj(n.lat, n.lon); if (!p.vis) continue; const rr = n.r * R * p.s; if (p.x < -rr || p.x > W + rr || p.y < -rr || p.y > H + rr) continue;
+    const gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, rr); gr.addColorStop(0, "hsla(" + n.h + ",80%,70%,.16)"); gr.addColorStop(1, "hsla(" + n.h + ",80%,70%,0)");
+    g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, rr, 0, 6.283); g.fill(); }
+  // きらきらの粒
+  g.fillStyle = "#fff";
+  for (const d of DUST) { const p = proj(d.lat, d.lon); if (!p.vis || p.x < 0 || p.x > W || p.y < 0 || p.y > H) continue; g.globalAlpha = d.a * Math.min(1, (p.z - 1 / V.D) * 6); g.fillRect(p.x, p.y, 1.4, 1.4); }
+  g.globalAlpha = 1;
+  // 経線
+  g.strokeStyle = "rgba(201,166,255,.10)"; g.lineWidth = 1;
+  for (let k = 0; k < 24; k++) { const lon = k * Math.PI / 12; g.beginPath(); let on = false;
+    for (let i = -40; i <= 40; i++) { const p = proj(i / 40 * LATMAX, lon); if (!p.vis) { on = false; continue; } on ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); on = true; } g.stroke(); }
+  // 年代の輪（緯線）とラベル
+  const labels = [];
+  for (const y of RINGS.concat([NOW_Y])) {
+    const lat = y2lat(y), major = y === NOW_Y || y % 500 === 0 || y === 1; let best = null;
+    g.strokeStyle = y === NOW_Y ? "rgba(255,183,224,.55)" : major ? "rgba(255,227,163,.32)" : "rgba(255,227,163,.15)"; g.lineWidth = major ? 1.4 : 1;
+    g.beginPath(); let on = false;
+    for (let i = 0; i <= 120; i++) { const lon = V.lon - Math.PI + i / 120 * 2 * Math.PI, p = proj(lat, lon); if (!p.vis) { on = false; continue; }
+      on ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); on = true;
+      if (p.y > 70 && p.y < H - 60 && p.x > 6 && (!best || Math.abs(p.x - 18) < Math.abs(best.x - 18))) best = p; }
+    g.stroke();
+    if (best && best.x < W * 0.45) labels.push({ y: best.y - 9, x: best.x + 6, now: y === NOW_Y, t: y === NOW_Y ? "いま" : y === 1 ? "紀元1年" : (y < 0 ? "紀元前" + (-y) + "年" : y + "年") });
+  }
+  g.restore();
+  // ラベル（重なるものは省く）
+  g.font = "600 15px 'Cormorant Garamond', serif"; g.textBaseline = "middle"; g.shadowColor = "rgba(0,0,0,.8)"; g.shadowBlur = 4;
+  labels.sort((a, b) => (b.now ? 1 : 0) - (a.now ? 1 : 0)); const used = [];
+  for (const L of labels) { if (used.some(u => Math.abs(u - L.y) < 17)) continue; used.push(L.y); g.fillStyle = L.now ? "#ffb7e0" : "rgba(255,227,163,.9)"; g.fillText(L.t, L.x, L.y); }
+  g.shadowBlur = 0;
+  // 縁の光
+  g.strokeStyle = "rgba(220,200,255,.35)"; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, ra, 0, 6.283); g.stroke();
+}
+
+// ===== カード（書きこんだ出来事） =====
+const EL = {}; let HIT = null;
+function cardHtml(n){ const k = (n.people || []).map(x => "<span>👤" + esc(x) + "</span>").concat((n.places || []).map(x => "<span>📍" + esc(x) + "</span>")).slice(0, 3).join("");
+  return '<div class="y">' + esc(fy(n.y, n.m)) + '</div><div class="t">' + esc(n.title) + "</div>" + (k ? '<div class="k">' + k + "</div>" : ""); }
+function buildCards(){
+  const ids = new Set(); live().forEach(n => { ids.add(n.id); let el = EL[n.id];
+    if (!el) { el = EL[n.id] = document.createElement("div"); el.className = "cd"; el.dataset.id = n.id; $("cards").appendChild(el); }
+    el.innerHTML = cardHtml(n); el.style.setProperty("--c", n.c || COLORS[0]); el.style.setProperty("--cg", (n.c || COLORS[0]) + "55"); });
+  Object.keys(EL).forEach(id => { if (!ids.has(id)) { EL[id].remove(); delete EL[id]; } });
+  $("hint").classList.toggle("hide", live().length > 0 || touched);
+}
+function placeCards(){
+  const fade = 1 / V.D;
+  for (const n of live()) { const el = EL[n.id]; if (!el) continue; const p = proj(y2lat(yv(n)), n.lon || 0);
+    if (!p.vis || p.x < -220 || p.x > W + 40 || p.y < -120 || p.y > H + 120) { if (el._v) { el.style.display = "none"; el._v = false; } continue; }
+    if (!el._v) { el.style.display = "block"; el._v = true; }
+    const k = p.s, dot = k < 0.5; if (dot !== el._dot) { el.classList.toggle("dot", dot); el._dot = dot; }
+    const sc = dot ? 1 : Math.min(1.5, k);
+    el.style.transform = "translate(" + p.x.toFixed(1) + "px," + (p.y - 18).toFixed(1) + "px) scale(" + sc.toFixed(3) + ")";
+    el.style.opacity = Math.max(0, Math.min(1, (p.z - fade) / 0.12)).toFixed(2); el.style.zIndex = Math.round(p.z * 1000);
+    el.classList.toggle("dim", !!HIT && !HIT.has(n.id)); el.classList.toggle("hit", !!HIT && HIT.has(n.id)); }
+}
+// 同じ時代のカードが重ならない経度をさがす
+function freeLon(n, around){
+  const lat = y2lat(yv(n)), stepLon = 240 / (R * Math.max(0.25, Math.cos(lat))), latTol = 95 / R;
+  const near = live().filter(o => o.id !== n.id && Math.abs(y2lat(yv(o)) - lat) < latTol);
+  const dist = (a, b) => { let d = Math.abs(a - b) % 6.2832; return d > 3.1416 ? 6.2832 - d : d; };
+  for (let i = 0; i < 80; i++) { const off = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * stepLon * 0.5, lon = around + off; if (near.every(o => dist(o.lon || 0, lon) > stepLon * 0.95)) return lon; }
+  return around + (Math.random() - 0.5) * 0.5;
+}
+
+// ===== 操作（回す・近づく） =====
+let touched = false; const P = new Map(); let drag = null, pinch = null, vel = { lat: 0, lon: 0 }, anim = null;
+function clampView(){ V.lat = Math.max(-LATMAX - 0.06, Math.min(LATMAX + 0.06, V.lat)); V.D = Math.max(1.18, Math.min(7, V.D)); }
+function onDown(e){ if (e.button > 0) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY }); anim = null; vel = { lat: 0, lon: 0 };
+  if (P.size === 1) drag = { x: e.clientX, y: e.clientY, t: performance.now(), moved: 0, card: e.target.closest && e.target.closest(".cd") };
+  else if (P.size === 2) { const [a, b] = [...P.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), D: V.D }; drag = null; }
+  if (!touched) { touched = true; $("hint").classList.add("hide"); } }
+function onMove(e){ if (!P.has(e.pointerId)) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch && P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a.x - b.x, a.y - b.y); V.D = 1 + (pinch.D - 1) * pinch.d / Math.max(20, d); clampView(); dirty = true; return; }
+  if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y, now = performance.now(), dt = Math.max(1, now - drag.t);
+  drag.moved += Math.abs(dx) + Math.abs(dy); if (drag.moved > 6) document.body.classList.add("drag");
+  const sc = R * sFront(), dLat = dy / sc, dLon = -dx / (sc * Math.max(0.3, Math.cos(V.lat)));
+  V.lat += dLat; V.lon += dLon; clampView(); vel = { lat: dLat / dt * 16, lon: dLon / dt * 16 };
+  drag.x = e.clientX; drag.y = e.clientY; drag.t = now; dirty = true; }
+function onUp(e){ if (!P.has(e.pointerId)) return; P.delete(e.pointerId); document.body.classList.remove("drag");
+  if (pinch) { if (P.size < 2) pinch = null; drag = null; return; }
+  if (drag && drag.moved < 7 && drag.card) openDetail(drag.card.dataset.id);
+  if (drag && performance.now() - drag.t > 80) vel = { lat: 0, lon: 0 }; drag = null; }
+cv.addEventListener("pointerdown", onDown); $("cards").addEventListener("pointerdown", onDown);
+addEventListener("pointermove", onMove); addEventListener("pointerup", onUp); addEventListener("pointercancel", onUp);
+cv.addEventListener("wheel", e => { e.preventDefault(); V.D = 1 + (V.D - 1) * Math.exp(e.deltaY * 0.0012); clampView(); dirty = true; }, { passive: false });
+$("zin").onclick = () => zoomTo(1 + (V.D - 1) / 1.6); $("zout").onclick = () => zoomTo(1 + (V.D - 1) * 1.6);
+function zoomTo(D){ flyTo(V.lat, V.lon, Math.max(1.18, Math.min(7, D)), 350); }
+function flyTo(lat, lon, D, ms){ let dl = lon - V.lon; dl = ((dl + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+  anim = { t0: performance.now(), ms: ms || 800, a: { lat: V.lat, lon: V.lon, D: V.D }, b: { lat: lat, lon: V.lon + dl, D: D || V.D } }; vel = { lat: 0, lon: 0 }; }
+let lastNow = "";
+function frame(time){
+  if (anim) { const k = Math.min(1, (time - anim.t0) / anim.ms), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    V.lat = anim.a.lat + (anim.b.lat - anim.a.lat) * e; V.lon = anim.a.lon + (anim.b.lon - anim.a.lon) * e; V.D = anim.a.D + (anim.b.D - anim.a.D) * e; dirty = true; if (k >= 1) anim = null; }
+  else if (!drag && (Math.abs(vel.lat) > 1e-5 || Math.abs(vel.lon) > 1e-5)) { V.lat += vel.lat; V.lon += vel.lon; vel.lat *= 0.93; vel.lon *= 0.93; clampView(); dirty = true; }
+  draw(time);
+  if (dirty) { placeCards(); const t = roughY(lat2y(V.lat)); if (t !== lastNow) { lastNow = t; $("now").innerHTML = esc(t) + "ごろ<small>タップで移動</small>"; } dirty = false; try { localStorage.setItem("chron_view", JSON.stringify(V)); } catch (e) {} }
+  requestAnimationFrame(frame);
+}
+try { const v = JSON.parse(localStorage.getItem("chron_view") || "null"); if (v && isFinite(v.lat)) Object.assign(V, v); } catch (e) {}
+
+// ===== シート =====
+function openSheet(id){ closeSearch(); $("ov").classList.add("open"); document.querySelectorAll(".sheet").forEach(s => s.classList.toggle("open", s.id === id)); }
+function closeSheet(){ $("ov").classList.remove("open"); document.querySelectorAll(".sheet").forEach(s => s.classList.remove("open")); }
+$("ov").onclick = closeSheet; document.querySelectorAll("[data-close]").forEach(b => b.onclick = closeSheet);
+function eraBox(id){ const box = $(id); box.onclick = e => { const b = e.target.closest("button"); if (!b) return; box.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); }; return () => box.querySelector(".on").dataset.e === "bc"; }
+const isBC = eraBox("era"), jIsBC = eraBox("jEra");
+function setEra(id, bc){ $(id).querySelectorAll("button").forEach(x => x.classList.toggle("on", (x.dataset.e === "bc") === bc)); }
+$("fMonth").innerHTML = '<option value="">月</option>' + Array.from({ length: 12 }, (_, i) => '<option value="' + (i + 1) + '">' + (i + 1) + "月</option>").join("");
+$("cols").innerHTML = COLORS.map(c => '<button type="button" data-c="' + c + '" style="background:' + c + ';color:' + c + '"></button>').join("");
+$("cols").onclick = e => { const b = e.target.closest("button"); if (!b) return; $("cols").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); };
+// 入力の候補（これまでに使った人物・土地・キーワード）
+function bindSug(inp, box, field){
+  const draw = () => { const ws = words($(inp).value), last = /[\s、,，]$/.test($(inp).value) ? "" : (ws[ws.length - 1] || ""), c = {};
+    live().forEach(n => (n[field] || []).forEach(w => c[w] = (c[w] || 0) + 1));
+    $(box).innerHTML = Object.keys(c).filter(w => !ws.includes(w) && (!last || w.toLowerCase().includes(last.toLowerCase()))).sort((a, b) => c[b] - c[a]).slice(0, 12).map(w => '<button type="button" data-w="' + esc(w) + '">' + esc(w) + "</button>").join(""); };
+  $(box).onclick = e => { const b = e.target.closest("button"); if (!b) return; const ws = words($(inp).value); if (!/[\s、,，]$/.test($(inp).value) && ws.length) ws.pop(); ws.push(b.dataset.w); $(inp).value = ws.join(" ") + " "; $(inp).focus(); draw(); };
+  $(inp).addEventListener("input", draw); $(inp).addEventListener("focus", draw); return draw;
+}
+const sugs = [bindSug("fPeople", "sgPeople", "people"), bindSug("fPlaces", "sgPlaces", "places"), bindSug("fKeys", "sgKeys", "keys")];
+let editing = null;
+function openEdit(n){
+  editing = n || null; $("edTitle").textContent = n ? "Rewrite" : "New Entry";
+  const y = n ? n.y : null; setEra("era", !!(y && y < 0)); $("fYear").value = y ? Math.abs(y) : ""; $("fMonth").value = n && n.m ? n.m : "";
+  $("fTitle").value = n ? n.title : ""; $("fNote").value = n ? n.note || "" : "";
+  $("fPeople").value = n ? (n.people || []).join(" ") : ""; $("fPlaces").value = n ? (n.places || []).join(" ") : ""; $("fKeys").value = n ? (n.keys || []).join(" ") : "";
+  const c = n ? n.c : COLORS[Math.floor(Math.random() * COLORS.length)]; $("cols").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.c === c));
+  sugs.forEach(f => f()); openSheet("edSheet");
+  if (!n) { const yy = Math.round(lat2y(V.lat)); $("fYear").placeholder = "例：" + Math.abs(yy); setTimeout(() => $("fYear").focus(), 350); }
+}
+$("pen").onclick = () => openEdit(null);
+$("btnSave").onclick = () => {
+  const yn = parseInt($("fYear").value, 10), title = $("fTitle").value.trim();
+  if (!yn || yn < 1) { toast("年を入れてね ♡"); $("fYear").focus(); return; }
+  if (!title) { toast("できごとを入れてね ♡"); $("fTitle").focus(); return; }
+  const y = isBC() ? -yn : yn, m = parseInt($("fMonth").value, 10) || 0, cb = $("cols").querySelector(".on");
+  const n = editing ? editing : { id: "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
+  const moved = !editing || editing.y !== y || (editing.m || 0) !== m;
+  Object.assign(n, { y: y, m: m, title: title, note: $("fNote").value.trim(), people: words($("fPeople").value), places: words($("fPlaces").value), keys: words($("fKeys").value), c: cb ? cb.dataset.c : COLORS[0], t: Date.now() });
+  if (!editing) N.push(n);
+  if (moved) n.lon = freeLon(n, editing && Math.abs(y2lat(yv(n)) - V.lat) > 0.5 ? (n.lon || V.lon) : V.lon);
+  closeSheet(); changed(); toast(editing ? "書きなおしたよ ✦" : "星にきざんだよ ✦");
+  const tgt = n; setTimeout(() => { flyTo(y2lat(yv(tgt)), tgt.lon, Math.min(V.D, 2.2), 900); pulse(tgt.id); }, 250);
+};
+let dtId = null;
+function openDetail(id){ const n = N.find(x => x.id === id); if (!n) return; dtId = id;
+  $("dY").textContent = fy(n.y, n.m); $("dT").textContent = n.title; $("dN").textContent = n.note || "";
+  $("dK").innerHTML = (n.people || []).map(x => '<span data-q="' + esc(x) + '">👤 ' + esc(x) + "</span>").concat((n.places || []).map(x => '<span data-q="' + esc(x) + '">📍 ' + esc(x) + "</span>"), (n.keys || []).map(x => '<span data-q="' + esc(x) + '"># ' + esc(x) + "</span>")).join("");
+  $("btnDel").classList.remove("sure"); $("btnDel").textContent = "この星を消す"; openSheet("dtSheet"); }
+$("dK").onclick = e => { const s = e.target.closest("span"); if (!s) return; closeSheet(); openSearch(s.dataset.q); };
+$("btnEdit").onclick = () => { const n = N.find(x => x.id === dtId); if (n) openEdit(n); };
+$("btnDel").onclick = () => { const b = $("btnDel"); if (!b.classList.contains("sure")) { b.classList.add("sure"); b.textContent = "もう一度押すと消えるよ"; return; }
+  const n = N.find(x => x.id === dtId); if (n) { Object.keys(n).forEach(k => { if (k !== "id") delete n[k]; }); n.del = true; n.t = Date.now(); } closeSheet(); changed(); toast("消したよ"); };
+function pulse(id){ const el = EL[id]; if (!el) return; el.classList.remove("pulse"); void el.offsetWidth; el.classList.add("pulse"); }
+// 年へジャンプ
+$("now").onclick = () => { const yy = Math.round(lat2y(V.lat)); setEra("jEra", yy < 0); $("jYear").value = ""; $("jYear").placeholder = "例：" + Math.abs(yy); openSheet("jpSheet"); setTimeout(() => $("jYear").focus(), 350); };
+$("btnJump").onclick = () => { const n = parseInt($("jYear").value, 10); if (!n) { toast("年を入れてね ♡"); return; } closeSheet(); flyTo(y2lat(jIsBC() ? -n : n), V.lon, Math.min(V.D, 2.4), 1000); };
+$("btnJumpNow").onclick = () => { closeSheet(); flyTo(y2lat(NOW_Y - 2), V.lon, 1.9, 1000); };
+
+// ===== 検索 =====
+function openSearch(q){ $("sbox").classList.add("open"); $("sq").value = q || ""; doSearch(); if (!q) setTimeout(() => $("sq").focus(), 50); }
+function closeSearch(){ $("sbox").classList.remove("open"); if (HIT) { HIT = null; dirty = true; } }
+$("bSearch").onclick = () => $("sbox").classList.contains("open") ? closeSearch() : openSearch("");
+function doSearch(){
+  const q = $("sq").value.trim().toLowerCase(), c = {};
+  live().forEach(n => { (n.people || []).forEach(w => c["👤 " + w] = (c["👤 " + w] || 0) + 1); (n.places || []).forEach(w => c["📍 " + w] = (c["📍 " + w] || 0) + 1); (n.keys || []).forEach(w => c["# " + w] = (c["# " + w] || 0) + 1); });
+  $("schips").innerHTML = q ? "" : Object.keys(c).sort((a, b) => c[b] - c[a]).slice(0, 14).map(w => '<button type="button" data-q="' + esc(w.replace(/^(👤|📍|#) /, "")) + '">' + esc(w) + "</button>").join("");
+  if (!q) { HIT = null; dirty = true; $("sres").innerHTML = live().length ? "" : "<p>まだ星がないよ。万年筆で書きこんでね</p>"; return; }
+  const terms = q.split(/\s+/);
+  const hits = live().filter(n => { const s = [n.title, n.note, fy(n.y, n.m)].concat(n.people || [], n.places || [], n.keys || []).join(" ").toLowerCase(); return terms.every(t => s.includes(t)); }).sort((a, b) => yv(a) - yv(b));
+  HIT = new Set(hits.map(n => n.id)); dirty = true;
+  $("sres").innerHTML = hits.length ? hits.map(n => '<button type="button" data-id="' + n.id + '"><b>' + esc(fy(n.y, n.m)) + "</b><span>" + esc(n.title) + "<small>" + esc((n.people || []).concat(n.places || []).join("・")) + "</small></span></button>").join("") : "<p>見つからなかったよ</p>";
+}
+$("sq").addEventListener("input", doSearch);
+$("schips").onclick = e => { const b = e.target.closest("button"); if (b) { $("sq").value = b.dataset.q; doSearch(); } };
+$("sres").onclick = e => { const b = e.target.closest("button"); if (!b) return; const n = N.find(x => x.id === b.dataset.id); if (!n) return;
+  if (innerWidth < 700) $("sbox").classList.remove("open"); flyTo(y2lat(yv(n)), n.lon || 0, Math.min(V.D, 2.2), 1000); setTimeout(() => pulse(n.id), 900); };
+
+// ===== Google ドライブと同期（どの端末でも同じ年表） =====
+const CLIENT_ID = "487529555769-ogh8bd618v7iusumnib6n2is7tf51rqd.apps.googleusercontent.com";
+const SCOPE = "https://www.googleapis.com/auth/drive.file", FNAME = "My Chronicle 年表.json";
+const GAPI = "https://www.googleapis.com/drive/v3/files", GUP = "https://www.googleapis.com/upload/drive/v3/files";
+let TK = null, tc = null, FID = null, syncing = false, again = false;
+try { TK = JSON.parse(localStorage.getItem("chron_tk") || "null"); FID = localStorage.getItem("chron_fid"); } catch (e) {}
+const tokValid = () => TK && TK.exp > Date.now() + 60000;
+function setCloud(ok){ $("cloud").classList.toggle("off", !ok); }
+function login(){
+  if (!tc) { if (!(window.google && google.accounts && google.accounts.oauth2)) { toast("準備中…もう一度押してね"); return; }
+    tc = google.accounts.oauth2.initTokenClient({ client_id: CLIENT_ID, scope: SCOPE, callback: r => {
+      if (r && r.access_token) { TK = { token: r.access_token, exp: Date.now() + (r.expires_in || 3600) * 1000 }; try { localStorage.setItem("chron_tk", JSON.stringify(TK)); localStorage.setItem("chron_in", "1"); } catch (e) {} toast("ログインしたよ ☁"); sync(true); }
+      else toast("ログインできなかったよ"); } }); }
+  let was = false; try { was = localStorage.getItem("chron_in") === "1"; } catch (e) {}
+  tc.requestAccessToken(was ? { prompt: "" } : {});
+}
+async function gf(url, opt){ const r = await fetch(url, Object.assign({}, opt || {}, { headers: Object.assign({}, (opt && opt.headers) || {}, { Authorization: "Bearer " + TK.token }) }));
+  if (r.status === 401) { TK = null; try { localStorage.removeItem("chron_tk"); } catch (e) {} setCloud(false); throw new Error("auth"); }
+  if (!r.ok) { const er = new Error("drive " + r.status); er.status = r.status; throw er; } return r; }
+async function fileId(){
+  if (FID) return FID;
+  const j = await (await gf(GAPI + "?q=" + encodeURIComponent("name='" + FNAME + "' and trashed=false") + "&fields=files(id)&orderBy=modifiedTime desc")).json();
+  if (j.files && j.files.length) FID = j.files[0].id;
+  else FID = (await (await gf(GAPI + "?fields=id", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: FNAME, mimeType: "application/json" }) })).json()).id;
+  try { localStorage.setItem("chron_fid", FID); } catch (e) {} return FID;
+}
+function merge(a, b){ const m = {}; a.concat(b).forEach(n => { if (n && n.id && (!m[n.id] || (n.t || 0) > (m[n.id].t || 0))) m[n.id] = n; }); return Object.values(m); }
+async function sync(loud){
+  if (!tokValid()) { setCloud(false); return; }
+  if (syncing) { again = true; return; } syncing = true; $("cloud").classList.add("busy");
+  try {
+    let remote = [];
+    for (let k = 0; k < 2; k++) { try { const id = await fileId(); const tx = await (await gf(GAPI + "/" + id + "?alt=media")).text(); if (tx) { const j = JSON.parse(tx); remote = j.notes || []; } break; }
+      catch (e) { if (e.status === 404 && k === 0) { FID = null; try { localStorage.removeItem("chron_fid"); } catch (x) {} continue; } if (e instanceof SyntaxError) break; throw e; } }
+    const before = JSON.stringify(N); N = merge(N, remote);
+    if (JSON.stringify(N) !== before) { saveLocal(); buildCards(); dirty = true; }
+    await gf(GUP + "/" + (await fileId()) + "?uploadType=media", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ app: "My Chronicle", v: 1, t: Date.now(), notes: N }) });
+    setCloud(true); if (loud) toast("ドライブと同期したよ ☁");
+  } catch (e) { setCloud(false); if (loud || e.message === "auth") toast(e.message === "auth" ? "☁ をタップしてログインし直してね" : "同期できなかったよ（あとでもう一度）", 3000); }
+  syncing = false; $("cloud").classList.remove("busy"); if (again) { again = false; sync(); }
+}
+$("cloud").onclick = () => { if (tokValid()) sync(true); else login(); };
+document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); });
+
+// ===== はじめる =====
+buildCards(); requestAnimationFrame(frame);
+if (tokValid()) sync(); else setTimeout(() => toast("☁ をタップすると、どの端末でも同じ年表になるよ", 3800), 1200);
+</script>
+</body>
+</html>
