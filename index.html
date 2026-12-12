@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=M+PLUS+Rounded+1c:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-.uf body,.uf button,.uf input,.uf textarea,.uf select,.uf .logo,.uf .logo small,.uf #now,.uf #now small,.uf .cd .y,.uf .dy,.uf .sheet h2,.uf #sres b,.uf #hint b{font-family:"UF",sans-serif !important;font-style:normal !important}
+.uf body,.uf button,.uf input,.uf textarea,.uf select,.uf .logo,.uf .logo small,.uf #fq,.uf .cd .y,.uf .dy,.uf .sheet h2,.uf #sres b,.uf #hint b{font-family:"UF",sans-serif !important;font-style:normal !important}
 .hint2{font-size:12px;color:var(--sub);text-align:center;line-height:1.8;margin:8px 0}
 .uf .logo{font-size:22px;white-space:nowrap}
 #bFont{font-size:15px;font-weight:700;letter-spacing:-.02em}
@@ -49,7 +49,13 @@ body.drag #cv{cursor:grabbing}
 #cloud.off:after{content:"";position:absolute;right:6px;top:6px;width:8px;height:8px;border-radius:50%;background:#ff7aa2;box-shadow:0 0 6px #ff7aa2}
 #cloud.busy svg{animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.35}}
-#now{position:fixed;left:14px;bottom:calc(20px + env(safe-area-inset-bottom));padding:8px 15px;border-radius:999px;background:var(--panel);border:1px solid rgba(255,255,255,.18);font-family:var(--serif);font-size:19px;color:var(--gold);cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:20}
+#findbar{position:fixed;left:14px;bottom:calc(22px + env(safe-area-inset-bottom));width:min(calc(100vw - 120px),340px);height:48px;display:flex;align-items:center;gap:8px;padding:0 8px 0 15px;border-radius:999px;background:var(--panel);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:31;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+#findbar svg{width:19px;height:19px;flex:none;color:var(--acc)}
+#fq{flex:1;min-width:0;border:0;background:none;outline:none;font-size:15px;padding:0}
+#fq::placeholder{color:var(--sub)}
+#sres button[data-jump] b{min-width:0}
+#fqx{border:0;background:rgba(255,255,255,.1);width:28px;height:28px;border-radius:50%;cursor:pointer;display:none;flex:none;padding:0;font-size:14px;line-height:1}
+#findbar.has #fqx{display:block}
 #now small{font-family:"M PLUS Rounded 1c",sans-serif;font-size:10px;color:var(--sub);margin-left:6px}
 #pen{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:70px;height:70px;border-radius:50%;border:0;cursor:pointer;padding:0;background:radial-gradient(circle at 35% 30%,#fff5fb,#ffb7e0 32%,#9d7bff 72%,#4f37c4);box-shadow:0 0 0 2px rgba(255,255,255,.35),0 0 32px rgba(255,183,224,.65),0 10px 24px rgba(0,0,0,.5);display:grid;place-items:center;animation:float 4s ease-in-out infinite;z-index:20}
 #pen svg{width:40px;height:40px;filter:drop-shadow(0 2px 3px rgba(40,20,90,.5))}
@@ -86,7 +92,7 @@ body.drag #cv{cursor:grabbing}
 .dn:empty{display:none}
 .dk{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;justify-content:center}
 .dk span{font-size:12px;padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.1);cursor:pointer}
-#sbox{position:fixed;left:12px;right:12px;top:calc(64px + env(safe-area-inset-top));max-width:520px;margin:0 auto;z-index:30;background:var(--panel);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:10px;display:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);max-height:62vh;overflow:auto}
+#sbox{position:fixed;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));max-width:440px;margin:0;z-index:30;background:var(--panel);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:10px;display:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);max-height:62vh;overflow:auto}
 #sbox.open{display:block}
 #sq{width:100%;border:1px solid rgba(255,255,255,.18);border-radius:12px;background:rgba(255,255,255,.06);padding:10px 12px;outline:none}
 #sres button{display:flex;gap:10px;align-items:baseline;width:100%;border:0;background:none;text-align:left;padding:9px 6px;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer}
@@ -106,11 +112,10 @@ body.drag #cv{cursor:grabbing}
 <div id="hint"><b>Write on the star</b>上へスワイプで過去へ ・ 下へスワイプで現在へ<br>横に回すと同じ時代 ・ 右下の万年筆で書きこもう</div>
 <div class="top"><div class="logo">My Chronicle<small>星にきざむ年表</small></div><div class="sp"></div>
   <button class="ib" id="bFont" aria-label="フォント">Aa</button>
-  <button class="ib" id="bSearch" aria-label="検索"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
   <button class="ib off" id="cloud" aria-label="同期"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 18.5h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 9.7 4.4 4.4 0 0 0 7 18.5z"/></svg></button>
 </div>
-<div id="sbox"><input id="sq" placeholder="事柄・人物・土地・キーワードで検索" autocomplete="off"><div class="sug" id="schips"></div><div id="sres"></div></div>
-<button id="now"></button>
+<div id="sbox"><div id="sres"></div><div class="sug" id="schips"></div></div>
+<div id="findbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="fq" type="text" placeholder="できごと・人物・年で探す" autocomplete="off" enterkeyhint="search"><button id="fqx" aria-label="けす">✕</button></div>
 <div class="zoom"><button class="ib" id="zin" aria-label="近づく">＋</button><button class="ib" id="zout" aria-label="はなれる">－</button></div>
 <button id="pen" aria-label="書く"><svg viewBox="0 0 48 48"><g transform="rotate(40 24 24)"><path d="M24 3c4 5 7 11 7 17l-3 12h-8l-3-12c0-6 3-12 7-17z" fill="#fff8fd" stroke="#4f37c4" stroke-width="1.6" stroke-linejoin="round"/><path d="M24 9v12" stroke="#4f37c4" stroke-width="1.4" stroke-linecap="round"/><circle cx="24" cy="22.5" r="2" fill="#4f37c4"/><rect x="19" y="32" width="10" height="4" rx="1" fill="#ffe3a3" stroke="#4f37c4" stroke-width="1.4"/><path d="M19.5 36h9l-1 9h-7z" fill="#5a3fd1" stroke="#4f37c4" stroke-width="1.4" stroke-linejoin="round"/></g></svg></button>
 
@@ -130,10 +135,6 @@ body.drag #cv{cursor:grabbing}
   <div class="dy" id="dY"></div><div class="dt" id="dT"></div><div class="dn" id="dN"></div><div class="dk" id="dK"></div>
   <button class="btn" id="btnEdit">✎ 書きなおす</button><button class="btn sub" data-close>閉じる</button><button class="btn del" id="btnDel">この星を消す</button>
 </section>
-<section class="sheet" id="jpSheet"><div class="grab"></div><h2>Jump to</h2>
-  <div class="f"><label>行きたい年</label><div class="row"><div class="era" id="jEra"><button type="button" data-e="ad" class="on">西暦</button><button type="button" data-e="bc">紀元前</button></div><input type="number" id="jYear" inputmode="numeric" placeholder="例：794" min="1"></div></div>
-  <button class="btn" id="btnJump">この年へ</button><button class="btn sub" id="btnJumpNow">いまへ戻る</button><button class="btn sub" data-close>閉じる</button>
-</section>
 <section class="sheet" id="ftSheet"><div class="grab"></div><h2>Font</h2>
   <p class="hint2" id="ftInfo"></p>
   <label class="btn" for="ftFile" style="text-align:center">フォントファイルを選ぶ</label><input type="file" id="ftFile" accept=".ttf,.otf,.woff,.woff2" hidden>
@@ -152,12 +153,13 @@ const COLORS = ["#c9a6ff", "#ffb7e0", "#8fd3ff", "#ffe3a3", "#9df0c4", "#ff9f8a"
 const NOW_Y = new Date().getFullYear();
 
 // ===== 時間 ⇔ 緯度（上ほど過去・下ほど現在。近い時代ほど広く） =====
-const T_MAX = 20000, T_K = 30, LATMAX = 78 * Math.PI / 180, LN = Math.log(1 + T_MAX / T_K);
+const T_MAX = 20000, T_K = 30, LATMAX = Math.PI, LN = Math.log(1 + T_MAX / T_K);
 const yv = n => n.y + (n.m ? (n.m - 0.5) / 12 : 0.5);
 const hasR = n => n.y2 != null && n.y2 !== "";
 const yv2 = n => hasR(n) ? n.y2 + (n.m2 ? (n.m2 - 0.5) / 12 : 0.5) : yv(n);
 function y2lat(y){ const t = Math.max(0, Math.min(T_MAX, NOW_Y + 3 - y)); return -LATMAX + Math.log(1 + t / T_K) / LN * 2 * LATMAX; }
-function lat2y(lat){ const u = (lat + LATMAX) / (2 * LATMAX); return NOW_Y + 3 - T_K * (Math.exp(u * LN) - 1); }
+const wrapA = a => ((a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+function lat2y(lat){ const u = (wrapA(lat) + LATMAX) / (2 * LATMAX); return NOW_Y + 3 - T_K * (Math.exp(u * LN) - 1); }
 function fy(y, m){ return (y < 0 ? "紀元前" + (-y) + "年" : y + "年") + (m ? m + "月" : ""); }
 function fyr(n){ return fy(n.y, n.m) + (hasR(n) ? "〜" + fy(n.y2, n.m2) : ""); }
 function span(n){ if (!hasR(n)) return ""; const d = Math.round(yv2(n) - yv(n)); return d >= 1 ? d + "年間" : ""; }
@@ -190,7 +192,6 @@ let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 214748364
 const STARS = Array.from({ length: 420 }, () => ({ x: rnd(), y: rnd(), d: rnd() * 0.8 + 0.2, r: rnd() * 1.3 + 0.3, p: rnd() * 6.28 }));
 const DUST = Array.from({ length: 900 }, () => ({ lat: (rnd() * 2 - 1) * (LATMAX + 0.4), lon: rnd() * 6.283, a: rnd() * 0.5 + 0.15 }));
 const NEB = Array.from({ length: 70 }, () => ({ lat: (rnd() * 2 - 1) * (LATMAX + 0.4), lon: rnd() * 6.283, r: rnd() * 0.12 + 0.04, h: [262, 300, 320, 220][Math.floor(rnd() * 4)] }));
-const RINGS = [2020, 2000, 1950, 1900, 1850, 1800, 1700, 1600, 1500, 1400, 1300, 1200, 1000, 800, 600, 400, 200, 1, -200, -500, -1000, -1500, -2000, -3000, -5000, -10000];
 
 function draw(time){
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -217,22 +218,6 @@ function draw(time){
   g.fillStyle = "#fff";
   for (const d of DUST) { const p = proj(d.lat, d.lon); if (!p.vis || p.x < 0 || p.x > W || p.y < 0 || p.y > H) continue; g.globalAlpha = d.a * Math.min(1, (p.z - 1 / V.D) * 6); g.fillRect(p.x, p.y, 1.4, 1.4); }
   g.globalAlpha = 1;
-  // 経線
-  g.strokeStyle = "rgba(201,166,255,.10)"; g.lineWidth = 1;
-  for (let k = 0; k < 24; k++) { const lon = k * Math.PI / 12; g.beginPath(); let on = false;
-    for (let i = -44; i <= 44; i++) { const p = proj(i / 40 * LATMAX, lon); if (!p.vis) { on = false; continue; } on ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); on = true; } g.stroke(); }
-  // 年代の輪（緯線）とラベル
-  const labels = [];
-  for (const y of RINGS.concat([NOW_Y])) {
-    const lat = y2lat(y), major = y === NOW_Y || y % 500 === 0 || y === 1; let best = null;
-    g.strokeStyle = y === NOW_Y ? "rgba(255,183,224,.55)" : major ? "rgba(255,227,163,.32)" : "rgba(255,227,163,.15)"; g.lineWidth = major ? 1.4 : 1;
-    g.beginPath(); let on = false;
-    for (let i = 0; i <= 120; i++) { const lon = V.lon - Math.PI + i / 120 * 2 * Math.PI, p = proj(lat, lon); if (!p.vis) { on = false; continue; }
-      on ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); on = true;
-      if (p.y > 70 && p.y < H - 60 && p.x > 6 && (!best || Math.abs(p.x - 18) < Math.abs(best.x - 18))) best = p; }
-    g.stroke();
-    if (best && best.x < W * 0.45) labels.push({ y: best.y - 9, x: best.x + 6, now: y === NOW_Y, t: y === NOW_Y ? "いま" : y === 1 ? "紀元1年" : (y < 0 ? "紀元前" + (-y) + "年" : y + "年") });
-  }
   // 範囲の帯（始まり→終わり）
   const tops = [];
   for (const n of live()) { if (!hasR(n)) continue; const a = y2lat(yv(n)), b = y2lat(yv2(n)), lon = n.lon || 0; let on = false, first = null, startP = proj(a, lon);
@@ -245,11 +230,6 @@ function draw(time){
   // 始まりが画面の外でも、帯の名前を上に出す
   g.font = "700 12px " + LFONT; g.textBaseline = "middle";
   for (const T of tops) { g.fillStyle = "rgba(10,8,30,.7)"; const w = g.measureText(T.t).width; g.fillRect(T.x + 8, T.y - 10, w + 12, 20); g.fillStyle = T.c; g.fillText(T.t, T.x + 14, T.y); }
-  // ラベル（重なるものは省く）
-  g.font = "600 15px " + LFONT; g.textBaseline = "middle"; g.shadowColor = "rgba(0,0,0,.8)"; g.shadowBlur = 4;
-  labels.sort((a, b) => (b.now ? 1 : 0) - (a.now ? 1 : 0)); const used = [];
-  for (const L of labels) { if (used.some(u => Math.abs(u - L.y) < 17)) continue; used.push(L.y); g.fillStyle = L.now ? "#ffb7e0" : "rgba(255,227,163,.9)"; g.fillText(L.t, L.x, L.y); }
-  g.shadowBlur = 0;
   // 縁の光
   g.strokeStyle = "rgba(220,200,255,.35)"; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, ra, 0, 6.283); g.stroke();
 }
@@ -290,7 +270,7 @@ function freeLon(n, around){
 
 // ===== 操作（回す・近づく） =====
 let touched = false; const P = new Map(); let drag = null, pinch = null, vel = { lat: 0, lon: 0 }, anim = null;
-function clampView(){ V.lat = Math.max(-LATMAX - 0.06, Math.min(LATMAX + 0.06, V.lat)); V.D = Math.max(1.18, Math.min(7 * G, V.D)); }
+function clampView(){ V.lat = wrapA(V.lat); V.lon = wrapA(V.lon); V.D = Math.max(1.18, Math.min(7 * G, V.D)); }
 function onDown(e){ if (e.button > 0) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY }); anim = null; vel = { lat: 0, lon: 0 };
   if (P.size === 1) drag = { x: e.clientX, y: e.clientY, t: performance.now(), moved: 0, card: e.target.closest && e.target.closest(".cd") };
   else if (P.size === 2) { const [a, b] = [...P.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), D: V.D }; drag = null; }
@@ -311,15 +291,15 @@ addEventListener("pointermove", onMove); addEventListener("pointerup", onUp); ad
 cv.addEventListener("wheel", e => { e.preventDefault(); V.D = 1 + (V.D - 1) * Math.exp(e.deltaY * 0.0012); clampView(); dirty = true; }, { passive: false });
 $("zin").onclick = () => zoomTo(1 + (V.D - 1) / 1.6); $("zout").onclick = () => zoomTo(1 + (V.D - 1) * 1.6);
 function zoomTo(D){ flyTo(V.lat, V.lon, Math.max(1.18, Math.min(7 * G, D)), 350); }
-function flyTo(lat, lon, D, ms){ let dl = lon - V.lon; dl = ((dl + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
-  anim = { t0: performance.now(), ms: ms || 800, a: { lat: V.lat, lon: V.lon, D: V.D }, b: { lat: lat, lon: V.lon + dl, D: D || V.D } }; vel = { lat: 0, lon: 0 }; }
+function flyTo(lat, lon, D, ms){ const dl = wrapA(lon - V.lon), dt = wrapA(lat - V.lat);
+  anim = { t0: performance.now(), ms: ms || 800, a: { lat: V.lat, lon: V.lon, D: V.D }, b: { lat: V.lat + dt, lon: V.lon + dl, D: D || V.D } }; vel = { lat: 0, lon: 0 }; }
 let lastNow = "";
 function frame(time){
   if (anim) { const k = Math.min(1, (time - anim.t0) / anim.ms), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-    V.lat = anim.a.lat + (anim.b.lat - anim.a.lat) * e; V.lon = anim.a.lon + (anim.b.lon - anim.a.lon) * e; V.D = anim.a.D + (anim.b.D - anim.a.D) * e; dirty = true; if (k >= 1) anim = null; }
+    V.lat = anim.a.lat + (anim.b.lat - anim.a.lat) * e; V.lon = anim.a.lon + (anim.b.lon - anim.a.lon) * e; V.D = anim.a.D + (anim.b.D - anim.a.D) * e; dirty = true; if (k >= 1) { anim = null; clampView(); } }
   else if (!drag && (Math.abs(vel.lat) > 1e-5 || Math.abs(vel.lon) > 1e-5)) { V.lat += vel.lat; V.lon += vel.lon; vel.lat *= 0.93; vel.lon *= 0.93; clampView(); dirty = true; }
   draw(time);
-  if (dirty) { placeCards(); const t = roughY(lat2y(V.lat)); if (t !== lastNow) { lastNow = t; $("now").innerHTML = esc(t) + "ごろ<small>タップで移動</small>"; } dirty = false; try { localStorage.setItem("chron_view", JSON.stringify(V)); } catch (e) {} }
+  if (dirty) { placeCards(); dirty = false; try { localStorage.setItem("chron_view", JSON.stringify(V)); } catch (e) {} }
   requestAnimationFrame(frame);
 }
 try { const v = JSON.parse(localStorage.getItem("chron_view") || "null"); if (v && isFinite(v.lat)) Object.assign(V, v); } catch (e) {}
@@ -329,7 +309,7 @@ function openSheet(id){ closeSearch(); $("ov").classList.add("open"); document.q
 function closeSheet(){ $("ov").classList.remove("open"); document.querySelectorAll(".sheet").forEach(s => s.classList.remove("open")); }
 $("ov").onclick = closeSheet; document.querySelectorAll("[data-close]").forEach(b => b.onclick = closeSheet);
 function eraBox(id){ const box = $(id); box.onclick = e => { const b = e.target.closest("button"); if (!b) return; box.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); }; return () => box.querySelector(".on").dataset.e === "bc"; }
-const isBC = eraBox("era"), isBC2 = eraBox("era2"), jIsBC = eraBox("jEra");
+const isBC = eraBox("era"), isBC2 = eraBox("era2");
 function setEra(id, bc){ $(id).querySelectorAll("button").forEach(x => x.classList.toggle("on", (x.dataset.e === "bc") === bc)); }
 $("fMonth").innerHTML = $("fMonth2").innerHTML = '<option value="">月</option>' + Array.from({ length: 12 }, (_, i) => '<option value="' + (i + 1) + '">' + (i + 1) + "月</option>").join("");
 $("cols").innerHTML = COLORS.map(c => '<button type="button" data-c="' + c + '" style="background:' + c + ';color:' + c + '"></button>').join("");
@@ -383,28 +363,34 @@ $("btnDel").onclick = () => { const b = $("btnDel"); if (!b.classList.contains("
   const n = N.find(x => x.id === dtId); if (n) { Object.keys(n).forEach(k => { if (k !== "id") delete n[k]; }); n.del = true; n.t = Date.now(); } closeSheet(); changed(); toast("消したよ"); };
 function pulse(id){ const el = EL[id]; if (!el) return; el.classList.remove("pulse"); void el.offsetWidth; el.classList.add("pulse"); }
 // 年へジャンプ
-$("now").onclick = () => { const yy = Math.round(lat2y(V.lat)); setEra("jEra", yy < 0); $("jYear").value = ""; $("jYear").placeholder = "例：" + Math.abs(yy); openSheet("jpSheet"); setTimeout(() => $("jYear").focus(), 350); };
-$("btnJump").onclick = () => { const n = parseInt($("jYear").value, 10); if (!n) { toast("年を入れてね ♡"); return; } closeSheet(); flyTo(y2lat(jIsBC() ? -n : n), V.lon, Math.min(V.D, 2.4), 1000); };
-$("btnJumpNow").onclick = () => { closeSheet(); flyTo(y2lat(NOW_Y - 2), V.lon, 1.9, 1000); };
 
 // ===== 検索 =====
-function openSearch(q){ $("sbox").classList.add("open"); $("sq").value = q || ""; doSearch(); if (!q) setTimeout(() => $("sq").focus(), 50); }
-function closeSearch(){ $("sbox").classList.remove("open"); if (HIT) { HIT = null; dirty = true; } }
-$("bSearch").onclick = () => $("sbox").classList.contains("open") ? closeSearch() : openSearch("");
+function openSearch(q){ if (q != null) $("fq").value = q; $("sbox").classList.add("open"); doSearch(); }
+function closeSearch(){ $("sbox").classList.remove("open"); }
+function clearSearch(){ $("fq").value = ""; closeSearch(); if (HIT) { HIT = null; dirty = true; } $("findbar").classList.remove("has"); }
+$("fq").addEventListener("focus", () => openSearch());
+$("fqx").onclick = () => { clearSearch(); $("fq").blur(); };
+$("fq").addEventListener("keydown", e => { if (e.key === "Enter") { const b = $("sres").querySelector("button"); if (b) b.click(); } if (e.key === "Escape") { clearSearch(); $("fq").blur(); } });
+// 「1600」「紀元前221」「前221年」などは、その年へ移動
+function yearOf(q){ const m = /^(紀元前|前|bc\s*)?\s*(\d{1,5})\s*年?(ごろ|頃)?$/i.exec(q.replace(/[０-９]/g, d => String.fromCharCode(d.charCodeAt(0) - 65248))); if (!m || +m[2] < 1) return null; return m[1] ? -(+m[2]) : +m[2]; }
 function doSearch(){
-  const q = $("sq").value.trim().toLowerCase(), c = {};
+  const q = $("fq").value.trim().toLowerCase(), c = {}; $("findbar").classList.toggle("has", !!q);
   live().forEach(n => { (n.people || []).forEach(w => c["👤 " + w] = (c["👤 " + w] || 0) + 1); (n.places || []).forEach(w => c["📍 " + w] = (c["📍 " + w] || 0) + 1); (n.keys || []).forEach(w => c["# " + w] = (c["# " + w] || 0) + 1); });
   $("schips").innerHTML = q ? "" : Object.keys(c).sort((a, b) => c[b] - c[a]).slice(0, 14).map(w => '<button type="button" data-q="' + esc(w.replace(/^(👤|📍|#) /, "")) + '">' + esc(w) + "</button>").join("");
   if (!q) { HIT = null; dirty = true; $("sres").innerHTML = live().length ? "" : "<p>まだ星がないよ。万年筆で書きこんでね</p>"; return; }
   const terms = q.split(/\s+/);
   const hits = live().filter(n => { const s = [n.title, n.note, fyr(n)].concat(n.people || [], n.places || [], n.keys || []).join(" ").toLowerCase(); return terms.every(t => s.includes(t)); }).sort((a, b) => yv(a) - yv(b));
   HIT = new Set(hits.map(n => n.id)); dirty = true;
-  $("sres").innerHTML = hits.length ? hits.map(n => '<button type="button" data-id="' + n.id + '"><b>' + esc(fyr(n)) + "</b><span>" + esc(n.title) + "<small>" + esc((n.people || []).concat(n.places || []).join("・")) + "</small></span></button>").join("") : "<p>見つからなかったよ</p>";
+  const jy = yearOf(q), jump = jy != null ? '<button type="button" data-jump="' + jy + '"><b>➜</b><span>' + esc(fy(jy)) + "へ移動する</span></button>" : "";
+  $("sres").innerHTML = jump + (hits.length ? hits.map(n => '<button type="button" data-id="' + n.id + '"><b>' + esc(fyr(n)) + "</b><span>" + esc(n.title) + "<small>" + esc((n.people || []).concat(n.places || []).join("・")) + "</small></span></button>").join("") : jump ? "" : "<p>見つからなかったよ</p>");
 }
-$("sq").addEventListener("input", doSearch);
-$("schips").onclick = e => { const b = e.target.closest("button"); if (b) { $("sq").value = b.dataset.q; doSearch(); } };
-$("sres").onclick = e => { const b = e.target.closest("button"); if (!b) return; const n = N.find(x => x.id === b.dataset.id); if (!n) return;
-  if (innerWidth < 700) $("sbox").classList.remove("open"); flyTo(y2lat(yv(n)), n.lon || 0, Math.min(V.D, 2.2), 1000); setTimeout(() => pulse(n.id), 900); };
+$("fq").addEventListener("input", doSearch);
+$("schips").onclick = e => { const b = e.target.closest("button"); if (b) { $("fq").value = b.dataset.q; doSearch(); } };
+$("sres").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.jump) { closeSearch(); $("fq").blur(); flyTo(y2lat(+b.dataset.jump + 0.5), V.lon, Math.min(V.D, 2.4), 1100); return; }
+  const n = N.find(x => x.id === b.dataset.id); if (!n) return;
+  closeSearch(); $("fq").blur(); flyTo(y2lat(yv(n)), n.lon || 0, Math.min(V.D, 2.2), 1000); setTimeout(() => pulse(n.id), 900); };
+cv.addEventListener("pointerdown", () => { if ($("sbox").classList.contains("open")) { closeSearch(); $("fq").blur(); } });
 
 // ===== Google ドライブと同期（どの端末でも同じ年表） =====
 const CLIENT_ID = "487529555769-ogh8bd618v7iusumnib6n2is7tf51rqd.apps.googleusercontent.com";
